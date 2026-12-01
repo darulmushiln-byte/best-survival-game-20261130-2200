@@ -52,13 +52,15 @@ export const RECIPES = [
 export const ENEMY_TYPES = {
   gloomling: {
     name: 'Gloomling', hp: 30, speed: 96, damage: 8, radius: 13,
-    windup: 0.8, lungeSpeed: 320, lungeTime: 0.45, color: '#8b7ff0',
+    windup: 1.0, lungeSpeed: 320, lungeTime: 0.45, color: '#8b7ff0',
     daylightBurn: 5, // damage per second while the sun is up
   },
   wolf: {
-    name: 'Bramble Wolf', hp: 62, speed: 132, damage: 14, radius: 16,
-    windup: 0.6, lungeSpeed: 420, lungeTime: 0.5, color: '#c96a3b',
+    name: 'Bramble Wolf', hp: 62, speed: 185, damage: 14, radius: 16,
+    windup: 0.8, lungeSpeed: 420, lungeTime: 0.5, color: '#c96a3b',
     daylightBurn: 0, firstNight: 3,
+    // Faster than the survivor (178) and never slowed by firelight: a wolf
+    // in the open catches you, so walls and traps are the answer, not legs.
   },
 };
 

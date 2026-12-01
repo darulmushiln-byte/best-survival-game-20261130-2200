@@ -41,7 +41,7 @@ export function createWorld(seed) {
     motes.push({ x: rng.range(0, WORLD.w), y: rng.range(0, WORLD.h), v: rng.range(6, 22), s: rng.range(1, 2.6), ember: rng.chance(0.4) });
   }
   return {
-    seed, rng, time: 0, day: 1, night: 1,
+    seed, rng, time: 0, day: 1, night: 1, nextId: 1,
     phase: 'day', phaseT: 0, light: 1,
     player: {
       x: FIRE.x + 90, y: FIRE.y + 60, vx: 0, vy: 0, facing: -Math.PI / 2,
@@ -76,7 +76,7 @@ function burst(world, x, y, color, n, speed) {
 }
 function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
 export function fireRadius(world) { return world.player.fireUpgraded ? FIRE.radiusUpgraded : FIRE.radius; }
-function warmthRadius(world) { return fireRadius(world) + 60; }
+export function warmthRadius(world) { return fireRadius(world) + 60; }
 export function lightLevel(world) { return world.light; }
 export function playerScore(world) {
   return (world.day - 1) * SCORE.night + world.stats.kills * SCORE.kill
@@ -94,7 +94,9 @@ function phaseAt(t) {
 
 function startNight(world, sfx) {
   const n = world.night;
-  const wolves = n >= ENEMY_TYPES.wolf.firstNight ? Math.min(1 + Math.floor((n - 3) / 2), 3) : 0;
+  // One wolf from night 3, then one more each night: the pack is what makes
+  // walls and traps necessary, not decoration.
+  const wolves = n >= ENEMY_TYPES.wolf.firstNight ? Math.min(n - 2, 3) : 0;
   const total = 3 + 2 * n;
   world.spawnQueue = [];
   for (let i = 0; i < total - wolves; i += 1) world.spawnQueue.push('gloomling');
@@ -117,7 +119,7 @@ function spawnEnemy(world) {
   if (edge === 3) { x = WORLD.w - m; y = rng.range(m, WORLD.h - m); }
   const t = ENEMY_TYPES[type];
   world.enemies.push({
-    type, x, y, vx: 0, vy: 0, hp: t.hp, maxHp: t.hp, state: 'chase', stateT: 0,
+    id: world.nextId++, type, x, y, vx: 0, vy: 0, hp: t.hp, maxHp: t.hp, state: 'chase', stateT: 0,
     hitStop: 0, lx: 0, ly: 0, flash: 0,
   });
 }
@@ -191,7 +193,7 @@ export function tryPlace(world, kind, x, y, sfx) {
   payCost(p.inv, recipe.cost);
   world.structures.push(kind === 'wall'
     ? { kind, x: gx, y: gy, hp: 80, maxHp: 80 }
-    : { kind, x: gx, y: gy, hp: 1, maxHp: 1, triggers: 3 });
+    : { kind, x: gx, y: gy, hp: 1, maxHp: 1, triggers: 3, hit: new Set() });
   world.stats.built += 1;
   burst(world, gx, gy, '#c9a06a', 10, 90);
   if (sfx) sfx.place();
@@ -407,11 +409,15 @@ export function stepWorld(world, cmd, dt, sfx) {
   }
 
   // --- traps ---
+  // A trap bites each creature once: the set remembers who it already
+  // caught, so one wolf standing on the spikes cannot eat all three charges
+  // in three frames while its hit-stop holds it in place.
   for (const s of [...world.structures]) {
     if (s.kind !== 'trap') continue;
     for (const e of world.enemies) {
-      if (e.dead) continue;
+      if (e.dead || s.hit.has(e.id)) continue;
       if (dist(e.x, e.y, s.x, s.y) < 26) {
+        s.hit.add(e.id);
         damageEnemy(world, e, 40, 0, 0, sfx);
         s.triggers -= 1;
         burst(world, s.x, s.y, '#e8e0c8', 8, 110);

@@ -3,7 +3,7 @@
 // is one system — deep teal night, warm amber fire, ember orange accents —
 // and the HUD is drawn in the same art as the world, never a browser chrome.
 import { VIEW, WORLD, FIRE, NODES, ENEMY_TYPES, RECIPES, PLAYER, DAY_LEN, NIGHT_LEN, PHASE_FADE } from './config.js';
-import { fireRadius } from './world.js';
+import { fireRadius, warmthRadius } from './world.js';
 
 const TAU = Math.PI * 2;
 const PANEL = 'rgba(8, 12, 22, 0.78)';
@@ -104,6 +104,19 @@ function drawWorld(ctx, world, cam) {
   ctx.fillStyle = fg; circle(ctx, FIRE.x, FIRE.y - 10, 46 * flick); ctx.fill();
   ctx.fillStyle = '#ffcf5e';
   ctx.beginPath(); ctx.moveTo(FIRE.x, FIRE.y - 12 - flameH); ctx.quadraticCurveTo(FIRE.x + 12, FIRE.y - 6, FIRE.x, FIRE.y + 4); ctx.quadraticCurveTo(FIRE.x - 12, FIRE.y - 6, FIRE.x, FIRE.y - 12 - flameH); ctx.fill();
+  // The warmth ring: a dashed line around the fire, only when the cold
+  // bites — step inside it and warmth stops draining. Drawn in the world,
+  // before the structures, so walls and traps sit on top of it.
+  if (world.phase === 'night' || world.phase === 'dusk') {
+    ctx.save();
+    ctx.globalAlpha = 0.30 + Math.sin(world.time * 2.2) * 0.08;
+    ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 2; ctx.setLineDash([12, 9]);
+    circle(ctx, FIRE.x, FIRE.y, warmthRadius(world)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 0.85;
+    text(ctx, 'WARMTH', FIRE.x, FIRE.y - warmthRadius(world) - 10, '700 11px system-ui, sans-serif', '#ffb347', 'center');
+    ctx.restore();
+  }
   // Structures.
   for (const s of world.structures) {
     if (s.kind === 'wall') {
@@ -124,7 +137,7 @@ function drawWorld(ctx, world, cam) {
     ctx.fillStyle = '#2e5d2a'; ctx.fillRect(pk.x - 1, pk.y + bob - 11, 2, 5);
   }
   // Enemies, with their wind-up telegraph drawn loud: a growing glow ring and
-  // a swell, a full 0.6–0.8 s before the lunge, so the hit is always readable.
+  // a swell, a full 0.8–1.0 s before the lunge, so the hit is always readable.
   for (const e of world.enemies) {
     const t = ENEMY_TYPES[e.type];
     const flash = e.flash > 0;
@@ -350,7 +363,7 @@ function drawGuide(ctx, ui) {
   const steps = [
     ['1  Gather by day', 'Chop trees, crack rocks, pick berries and brambles. The sun is your safe hour.'],
     ['2  Craft at the fire', 'Press C: torch, meals, bandages, walls, traps — and raise the bonfire itself.'],
-    ['3  Hold the night', 'Gloomlings and wolves come at dark. Watch the glow: it telegraphs the lunge.'],
+    ['3  Hold the night', 'Wolves outrun you: build walls, set traps. Stay inside the dashed warmth ring.'],
     ['4  See dawn five times', 'Survive Night 5 and the sun rises on a win. Hunger and cold kill as surely as teeth.'],
   ];
   steps.forEach(([t, b], i) => {
