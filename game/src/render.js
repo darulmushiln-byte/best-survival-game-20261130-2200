@@ -69,27 +69,68 @@ function drawWorld(ctx, world, cam) {
     const sway = Math.sin(world.time * 0.7 + n.sway) * 0.03;
     if (n.kind === 'tree') {
       ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(sway);
-      ctx.fillStyle = '#4a2f1d'; ctx.fillRect(-5, -6, 10, 26);
-      ctx.fillStyle = '#c96a2e'; circle(ctx, 0, -26, 24); ctx.fill();
-      ctx.fillStyle = '#e07f35'; circle(ctx, -10, -34, 16); ctx.fill();
-      ctx.fillStyle = '#8f4a1a'; circle(ctx, 10, -18, 10); ctx.fill();
-      if (n.hp < n.maxHp) { ctx.fillStyle = '#f4ead2'; text(ctx, `${n.hp}/${n.maxHp}`, 0, -52, '700 11px system-ui, sans-serif', '#f4ead2', 'center'); }
+      // Ground shadow, then a bark-textured trunk with roots.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 18, 20, 6, 0, 0, TAU); ctx.fill();
+      const trunk = ctx.createLinearGradient(-6, 0, 6, 0);
+      trunk.addColorStop(0, '#3a2412'); trunk.addColorStop(0.5, '#5d3a1e'); trunk.addColorStop(1, '#2e1c0e');
+      ctx.fillStyle = trunk;
+      ctx.beginPath(); ctx.moveTo(-6, 20); ctx.lineTo(-4, -8); ctx.lineTo(4, -8); ctx.lineTo(6, 20); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(30, 18, 8, 0.8)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-3, 18); ctx.lineTo(-2, -6); ctx.moveTo(1, 18); ctx.lineTo(2, -6); ctx.moveTo(3.5, 14); ctx.lineTo(3, 2); ctx.stroke();
+      ctx.strokeStyle = '#4a2f1d'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-5, 20); ctx.lineTo(-11, 24); ctx.moveTo(5, 20); ctx.lineTo(11, 24); ctx.stroke();
+      // Layered autumn canopy: dark base, mid orange, lit top, ember flecks.
+      ctx.fillStyle = '#7a3d12'; circle(ctx, 0, -24, 25); ctx.fill();
+      ctx.fillStyle = '#c96a2e'; circle(ctx, -11, -32, 17); ctx.fill();
+      ctx.fillStyle = '#a8541f'; circle(ctx, 11, -18, 13); ctx.fill();
+      ctx.fillStyle = '#e07f35'; circle(ctx, -4, -40, 13); ctx.fill();
+      ctx.fillStyle = '#ffb347'; circle(ctx, -9, -44, 5); ctx.fill(); circle(ctx, 6, -36, 4); ctx.fill();
+      ctx.fillStyle = '#8f4a1a'; circle(ctx, 12, -28, 5); ctx.fill();
+      if (n.hp < n.maxHp) { ctx.fillStyle = '#f4ead2'; text(ctx, `${n.hp}/${n.maxHp}`, 0, -56, '700 11px system-ui, sans-serif', '#f4ead2', 'center'); }
       ctx.restore();
     } else if (n.kind === 'rock') {
-      ctx.fillStyle = '#8d8578'; circle(ctx, n.x, n.y, 20); ctx.fill();
-      ctx.fillStyle = '#a89f8d'; circle(ctx, n.x - 6, n.y - 6, 11); ctx.fill();
-      ctx.fillStyle = '#6e675c'; circle(ctx, n.x + 7, n.y + 5, 7); ctx.fill();
+      // Faceted boulder: shaded body, lit face, dark crack, moss cap.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.beginPath(); ctx.ellipse(n.x, n.y + 14, 20, 5, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#6e675c';
+      ctx.beginPath(); ctx.moveTo(n.x - 20, n.y + 8); ctx.lineTo(n.x - 14, n.y - 14); ctx.lineTo(n.x + 6, n.y - 20); ctx.lineTo(n.x + 20, n.y - 4); ctx.lineTo(n.x + 14, n.y + 12); ctx.lineTo(n.x - 8, n.y + 16); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#a89f8d';
+      ctx.beginPath(); ctx.moveTo(n.x - 14, n.y - 14); ctx.lineTo(n.x + 6, n.y - 20); ctx.lineTo(n.x + 12, n.y - 8); ctx.lineTo(n.x - 4, n.y - 2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#8d8578';
+      ctx.beginPath(); ctx.moveTo(n.x - 4, n.y - 2); ctx.lineTo(n.x + 12, n.y - 8); ctx.lineTo(n.x + 20, n.y - 4); ctx.lineTo(n.x + 14, n.y + 12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#4a453d'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(n.x - 2, n.y - 12); ctx.lineTo(n.x + 2, n.y - 2); ctx.lineTo(n.x - 3, n.y + 8); ctx.stroke();
+      ctx.fillStyle = '#5d7a3a';
+      ctx.beginPath(); ctx.ellipse(n.x - 8, n.y - 15, 8, 3, -0.3, 0, TAU); ctx.fill();
     } else if (n.kind === 'berry') {
-      ctx.fillStyle = '#2e5d2a'; circle(ctx, n.x, n.y, 15); ctx.fill();
-      ctx.fillStyle = '#ff5d7a'; circle(ctx, n.x - 6, n.y - 4, 3.5); ctx.fill(); circle(ctx, n.x + 5, n.y - 6, 3.5); ctx.fill(); circle(ctx, n.x + 1, n.y + 5, 3.5); ctx.fill();
+      // Layered bush: dark leaves, mid leaves, lit leaves, berries with glints.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.beginPath(); ctx.ellipse(n.x, n.y + 10, 17, 5, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#1e4420'; circle(ctx, n.x - 7, n.y + 2, 11); ctx.fill(); circle(ctx, n.x + 8, n.y + 3, 10); ctx.fill();
+      ctx.fillStyle = '#2e5d2a'; circle(ctx, n.x, n.y - 4, 13); ctx.fill(); circle(ctx, n.x - 10, n.y - 6, 8); ctx.fill();
+      ctx.fillStyle = '#4a7a35'; circle(ctx, n.x + 4, n.y - 10, 8); ctx.fill(); circle(ctx, n.x - 3, n.y - 12, 6); ctx.fill();
+      const berries = [[-8, -4], [5, -7], [1, 5], [-3, -11], [9, 0]];
+      for (const [bx, by] of berries) {
+        ctx.fillStyle = '#ff5d7a'; circle(ctx, n.x + bx, n.y + by, 3.5); ctx.fill();
+        ctx.fillStyle = '#ffb3c2'; circle(ctx, n.x + bx - 1, n.y + by - 1, 1.2); ctx.fill();
+      }
     } else if (n.kind === 'bramble') {
-      ctx.strokeStyle = '#6a7a3a'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(n.x - 12, n.y + 8); ctx.quadraticCurveTo(n.x, n.y - 14, n.x + 12, n.y + 6); ctx.stroke();
+      ctx.strokeStyle = '#5d6a2e'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(n.x - 12, n.y + 8); ctx.quadraticCurveTo(n.x - 6, n.y - 12, n.x, n.y + 2); ctx.quadraticCurveTo(n.x + 6, n.y - 14, n.x + 12, n.y + 6); ctx.stroke();
+      ctx.strokeStyle = '#8a9a4a'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(n.x - 8, n.y + 6); ctx.quadraticCurveTo(n.x, n.y - 8, n.x + 8, n.y + 4); ctx.stroke();
+      ctx.fillStyle = '#c9a06a';
+      ctx.beginPath(); ctx.moveTo(n.x - 6, n.y - 6); ctx.lineTo(n.x - 3, n.y - 2); ctx.lineTo(n.x - 7, n.y - 1); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(n.x + 6, n.y - 4); ctx.lineTo(n.x + 3, n.y - 1); ctx.lineTo(n.x + 8, n.y - 1); ctx.fill();
       ctx.fillStyle = '#d8e6a0'; circle(ctx, n.x - 5, n.y - 4, 2.5); ctx.fill(); circle(ctx, n.x + 6, n.y - 2, 2.5); ctx.fill();
     } else {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.beginPath(); ctx.ellipse(n.x, n.y + 5, 8, 3, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#e8dcc0'; ctx.fillRect(n.x - 2, n.y - 6, 4, 10);
       ctx.fillStyle = '#d95f4b'; circle(ctx, n.x, n.y - 8, 7); ctx.fill();
       ctx.fillStyle = '#f4ead2'; circle(ctx, n.x - 2, n.y - 10, 1.5); ctx.fill(); circle(ctx, n.x + 3, n.y - 7, 1.5); ctx.fill();
+      ctx.fillStyle = '#b84a38'; circle(ctx, n.x + 1, n.y - 11, 1.2); ctx.fill();
     }
   }
   // Campfire: stone ring, logs, flame, smoke.
@@ -120,14 +161,37 @@ function drawWorld(ctx, world, cam) {
   // Structures.
   for (const s of world.structures) {
     if (s.kind === 'wall') {
-      ctx.fillStyle = '#8a6a42'; ctx.fillRect(s.x - 22, s.y - 22, 44, 44);
-      ctx.fillStyle = '#a5814f'; ctx.fillRect(s.x - 22, s.y - 22, 44, 10);
-      ctx.strokeStyle = '#5d4226'; ctx.lineWidth = 2; ctx.strokeRect(s.x - 22, s.y - 22, 44, 44);
+      // A plank wall, not a brown box: three horizontal planks with grain,
+      // two upright posts, iron nails, a lit top edge and a ground shadow.
+      const shade = ((s.x * 7 + s.y * 13) % 3) * 6; // per-wall tint variation
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      ctx.fillRect(s.x - 20, s.y + 20, 44, 6);
+      for (let i = 0; i < 3; i += 1) {
+        const py = s.y - 22 + i * 15;
+        ctx.fillStyle = i === 0 ? '#a5814f' : i === 1 ? `rgb(${138 + shade}, ${106 + shade}, ${66 + shade})` : '#7a5a34';
+        ctx.fillRect(s.x - 22, py, 44, 14);
+        ctx.strokeStyle = 'rgba(70, 45, 18, 0.9)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(s.x - 22, py + 14); ctx.lineTo(s.x + 22, py + 14); ctx.stroke();
+        ctx.strokeStyle = 'rgba(93, 66, 38, 0.7)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(s.x - 16, py + 5); ctx.quadraticCurveTo(s.x, py + 3 + i, s.x + 15, py + 6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s.x - 10, py + 10); ctx.quadraticCurveTo(s.x + 4, py + 12, s.x + 18, py + 9); ctx.stroke();
+      }
+      ctx.fillStyle = '#5d4226';
+      ctx.fillRect(s.x - 22, s.y - 22, 5, 44);
+      ctx.fillRect(s.x + 17, s.y - 22, 5, 44);
+      ctx.fillStyle = '#c9ccd4';
+      circle(ctx, s.x - 19.5, s.y - 15, 1.8); ctx.fill(); circle(ctx, s.x + 19.5, s.y - 15, 1.8); ctx.fill();
+      circle(ctx, s.x - 19.5, s.y + 15, 1.8); ctx.fill(); circle(ctx, s.x + 19.5, s.y + 15, 1.8); ctx.fill();
+      ctx.strokeStyle = '#3a2412'; ctx.lineWidth = 2; ctx.strokeRect(s.x - 22, s.y - 22, 44, 44);
+      ctx.fillStyle = 'rgba(255, 220, 150, 0.18)'; ctx.fillRect(s.x - 22, s.y - 22, 44, 3);
       if (s.hp < s.maxHp) bar(ctx, s.x - 22, s.y - 30, 44, 5, s.hp / s.maxHp, '#e07840', false);
     } else {
-      ctx.fillStyle = '#7a6a4a';
+      // Spike trap: a dark pit, wooden frame, five iron spikes with glints.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; circle(ctx, s.x, s.y, 17); ctx.fill();
+      ctx.fillStyle = '#4a2f1d';
       for (let i = 0; i < 5; i += 1) { const a = (i / 5) * TAU; ctx.beginPath(); ctx.moveTo(s.x + Math.cos(a) * 4, s.y + Math.sin(a) * 4); ctx.lineTo(s.x + Math.cos(a) * 16, s.y + Math.sin(a) * 16); ctx.lineTo(s.x + Math.cos(a + 0.5) * 4, s.y + Math.sin(a + 0.5) * 4); ctx.fill(); }
       ctx.fillStyle = '#e8e0c8'; circle(ctx, s.x, s.y, 5); ctx.fill();
+      ctx.fillStyle = '#8a6a42'; circle(ctx, s.x, s.y, 2.5); ctx.fill();
     }
   }
   // Pickups.
@@ -138,33 +202,110 @@ function drawWorld(ctx, world, cam) {
   }
   // Enemies, with their wind-up telegraph drawn loud: a growing glow ring and
   // a swell, a full 0.8–1.0 s before the lunge, so the hit is always readable.
+  // The Emberfiend's charge gets a burning line along its path — 1.4 s to step aside.
   for (const e of world.enemies) {
     const t = ENEMY_TYPES[e.type];
     const flash = e.flash > 0;
     if (e.state === 'windup') {
       const prog = 1 - Math.max(0, e.stateT) / t.windup;
-      ctx.strokeStyle = e.type === 'wolf' ? '#ff8a3c' : '#b7a8ff';
-      ctx.lineWidth = 3;
+      if (t.boss) {
+        const a = Math.atan2(e.ly - e.y, e.lx - e.x);
+        ctx.save(); ctx.globalAlpha = 0.25 + prog * 0.5;
+        ctx.strokeStyle = '#ff5a2a'; ctx.lineWidth = 10 + prog * 10; ctx.setLineDash([16, 10]);
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * 260, e.y + Math.sin(a) * 260); ctx.stroke();
+        ctx.setLineDash([]); ctx.restore();
+      }
+      ctx.strokeStyle = t.color;
+      ctx.lineWidth = t.boss ? 4 : 3;
       circle(ctx, e.x, e.y, t.radius + 8 + prog * 14); ctx.globalAlpha = 0.4 + prog * 0.6; ctx.stroke(); ctx.globalAlpha = 1;
     }
     ctx.save(); ctx.translate(e.x, e.y);
     const squash = e.state === 'windup' ? 1 + (1 - Math.max(0, e.stateT) / t.windup) * 0.25 : 1;
     ctx.scale(squash, 1 / squash);
+    const wob = Math.sin(world.time * 8 + e.id * 1.7) * 2;
     if (e.type === 'gloomling') {
+      // A hunched wisp-imp: ragged body, stubby arms, dangling legs, fangs.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      ctx.beginPath(); ctx.ellipse(0, t.radius - 2, t.radius * 0.8, 4, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = flash ? '#ffffff' : t.color; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-t.radius + 2, 0); ctx.lineTo(-t.radius - 6, 6 + wob); ctx.moveTo(t.radius - 2, 0); ctx.lineTo(t.radius + 6, 6 - wob); ctx.stroke();
       ctx.fillStyle = flash ? '#ffffff' : t.color;
       ctx.beginPath(); ctx.arc(0, 0, t.radius, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#6a5ad0';
+      ctx.beginPath(); ctx.moveTo(-9, -t.radius + 2); ctx.quadraticCurveTo(-4, -t.radius - 7, 0, -t.radius + 1); ctx.quadraticCurveTo(4, -t.radius - 7, 9, -t.radius + 2); ctx.closePath(); ctx.fill();
       ctx.fillStyle = 'rgba(20, 12, 46, 0.9)';
       circle(ctx, -5, -3, 3.5); ctx.fill(); circle(ctx, 5, -3, 3.5); ctx.fill();
       ctx.fillStyle = '#e8e2ff'; circle(ctx, -5, -3, 1.6); ctx.fill(); circle(ctx, 5, -3, 1.6); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.moveTo(-4, 6); ctx.lineTo(-2, 9); ctx.lineTo(0, 6); ctx.moveTo(4, 6); ctx.lineTo(2, 9); ctx.lineTo(0, 6); ctx.fill();
       ctx.strokeStyle = t.color; ctx.lineWidth = 3; ctx.globalAlpha = 0.7;
       ctx.beginPath(); ctx.moveTo(-8, 8); ctx.quadraticCurveTo(0, 16, 8, 8); ctx.stroke(); ctx.globalAlpha = 1;
-    } else {
+      ctx.strokeStyle = flash ? '#ffffff' : '#5a4ab0'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-5, t.radius - 2); ctx.lineTo(-6, t.radius + 6); ctx.moveTo(5, t.radius - 2); ctx.lineTo(6, t.radius + 6); ctx.stroke();
+    } else if (e.type === 'wolf') {
+      // Bramble wolf: shaggy body, four running legs, tail, snout, amber eyes.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      ctx.beginPath(); ctx.ellipse(0, 12, 22, 4, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = flash ? '#ffffff' : '#5d3a1e'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+      const run = Math.sin(world.time * 14 + e.id) * 4;
+      ctx.beginPath(); ctx.moveTo(-10, 6); ctx.lineTo(-12 + run, 14); ctx.moveTo(10, 6); ctx.lineTo(12 - run, 14); ctx.moveTo(-4, 8); ctx.lineTo(-6 - run, 14); ctx.moveTo(6, 8); ctx.lineTo(8 + run, 14); ctx.stroke();
+      ctx.strokeStyle = flash ? '#ffffff' : '#7a4a28'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(-20, -2); ctx.quadraticCurveTo(-30, -6 + wob, -28, 2); ctx.stroke();
       ctx.fillStyle = flash ? '#ffffff' : '#7a4a28';
       ctx.beginPath(); ctx.ellipse(0, 0, 20, 12, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = flash ? '#ffffff' : '#8f5a30';
+      ctx.beginPath(); ctx.ellipse(-2, -6, 14, 7, -0.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = flash ? '#ffffff' : '#5d3a1e';
       ctx.beginPath(); ctx.moveTo(14, -8); ctx.lineTo(22, -14); ctx.lineTo(20, -2); ctx.fill();
       ctx.beginPath(); ctx.moveTo(14, 8); ctx.lineTo(22, 14); ctx.lineTo(20, 2); ctx.fill();
-      ctx.fillStyle = '#ffcf5e'; circle(ctx, 12, -4, 2.5); ctx.fill();
-      ctx.fillStyle = '#3a2412'; ctx.beginPath(); ctx.moveTo(-20, -4); ctx.lineTo(-30, 0); ctx.lineTo(-20, 4); ctx.fill();
+      ctx.fillStyle = '#ffcf5e'; circle(ctx, 12, -4, 2.5); ctx.fill(); circle(ctx, 12, 4, 2.5); ctx.fill();
+      ctx.fillStyle = '#3a2412'; circle(ctx, 12, -4, 1.2); ctx.fill(); circle(ctx, 12, 4, 1.2); ctx.fill();
+      ctx.fillStyle = '#2c1a0c'; ctx.beginPath(); ctx.moveTo(18, -3); ctx.lineTo(24, 0); ctx.lineTo(18, 3); ctx.fill();
+    } else if (e.type === 'stalker') {
+      // Ash stalker: a lean, pale wisp on long jointed limbs, glowing eyes.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      ctx.beginPath(); ctx.ellipse(0, t.radius, t.radius * 0.8, 3, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = flash ? '#ffffff' : '#4a7a5d'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+      const skit = Math.sin(world.time * 16 + e.id * 2.3) * 5;
+      ctx.beginPath(); ctx.moveTo(-6, 2); ctx.lineTo(-11, 9 + skit); ctx.moveTo(6, 2); ctx.lineTo(11, 9 - skit); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-7, -4); ctx.lineTo(-14, -2 + wob); ctx.moveTo(7, -4); ctx.lineTo(14, -2 - wob); ctx.stroke();
+      ctx.fillStyle = flash ? '#ffffff' : '#cfe8d8';
+      ctx.beginPath(); ctx.ellipse(0, -2, 8, t.radius, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = flash ? '#ffffff' : '#9fc8ae';
+      ctx.beginPath(); ctx.ellipse(0, -8, 6, 7, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#1c3a26'; circle(ctx, -3, -9, 2.2); ctx.fill(); circle(ctx, 3, -9, 2.2); ctx.fill();
+      ctx.fillStyle = '#7fe0a8'; circle(ctx, -3, -9, 1.1); ctx.fill(); circle(ctx, 3, -9, 1.1); ctx.fill();
+      ctx.strokeStyle = '#7fe0a8'; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.8;
+      ctx.beginPath(); ctx.moveTo(-9, -9); ctx.lineTo(-13, -11); ctx.moveTo(9, -9); ctx.lineTo(13, -11); ctx.stroke(); ctx.globalAlpha = 1;
+    } else {
+      // Emberfiend, night-5 boss: a hulking ember golem — cracked obsidian
+      // body, molten core, curved horns, a crown of flame.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+      ctx.beginPath(); ctx.ellipse(0, t.radius - 2, t.radius, 6, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = flash ? '#ffffff' : '#2b1a12';
+      ctx.beginPath(); ctx.arc(0, 0, t.radius, 0, TAU); ctx.fill();
+      ctx.fillStyle = flash ? '#ffffff' : '#1a0f0a';
+      ctx.beginPath(); ctx.arc(0, 4, t.radius - 8, 0, TAU); ctx.fill();
+      ctx.fillStyle = flash ? '#ffd166' : '#ff7a2a';
+      ctx.beginPath(); ctx.arc(0, 2, 10, 0, TAU); ctx.fill();
+      ctx.fillStyle = flash ? '#ffffff' : '#ffb347';
+      ctx.beginPath(); ctx.arc(0, 2, 5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = flash ? '#ffffff' : '#ff5a2a'; ctx.lineWidth = 2; ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(-6, -4); ctx.lineTo(-12, 6); ctx.moveTo(14, -14); ctx.lineTo(6, -4); ctx.lineTo(12, 6); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = flash ? '#ffffff' : '#e8dcc0';
+      ctx.beginPath(); ctx.moveTo(-20, -16); ctx.quadraticCurveTo(-30, -30, -24, -34); ctx.quadraticCurveTo(-18, -24, -14, -18); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(20, -16); ctx.quadraticCurveTo(30, -30, 24, -34); ctx.quadraticCurveTo(18, -24, 14, -18); ctx.fill();
+      ctx.fillStyle = flash ? '#ffffff' : '#ffcf5e';
+      ctx.beginPath(); ctx.moveTo(-10, -22); ctx.lineTo(-6, -34); ctx.lineTo(-2, -22); ctx.moveTo(2, -22); ctx.lineTo(6, -34); ctx.lineTo(10, -22); ctx.fill();
+      ctx.fillStyle = '#1a0f0a';
+      circle(ctx, -9, -6, 4); ctx.fill(); circle(ctx, 9, -6, 4); ctx.fill();
+      ctx.fillStyle = '#ffcf5e'; circle(ctx, -9, -6, 2); ctx.fill(); circle(ctx, 9, -6, 2); ctx.fill();
+      ctx.fillStyle = '#1a0f0a'; circle(ctx, -9, -6, 0.9); ctx.fill(); circle(ctx, 9, -6, 0.9); ctx.fill();
+      ctx.strokeStyle = flash ? '#ffffff' : '#3a2412'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-t.radius + 4, 6); ctx.lineTo(-t.radius - 8, 14 + wob); ctx.moveTo(t.radius - 4, 6); ctx.lineTo(t.radius + 8, 14 - wob); ctx.stroke();
+      ctx.fillStyle = '#ff8a3c';
+      ctx.beginPath(); ctx.moveTo(-8, 12); ctx.lineTo(-4, 18); ctx.lineTo(0, 12); ctx.moveTo(8, 12); ctx.lineTo(4, 18); ctx.lineTo(0, 12); ctx.fill();
     }
     ctx.restore();
     if (e.hp < e.maxHp) bar(ctx, e.x - 16, e.y - t.radius - 12, 32, 5, e.hp / e.maxHp, '#ff6b6b', false);
@@ -279,6 +420,16 @@ function drawScore(ctx, world) {
   text(ctx, `${world.stats.kills} foes  ·  ${world.stats.gathered} gathered  ·  ${world.stats.built} built`, VIEW.w - 202, 46, '600 11px system-ui, sans-serif', DIM);
 }
 
+function drawBossBar(ctx, world) {
+  if (world.won || world.over) return; // the fight is over; the bar is not
+  const boss = world.enemies.find((e) => ENEMY_TYPES[e.type] && ENEMY_TYPES[e.type].boss);
+  if (!boss) return;
+  const w = 340; const x = (VIEW.w - w) / 2; const y = 66;
+  panel(ctx, x, y, w, 40);
+  text(ctx, 'EMBERFIEND — THE ASHEN MAW', x + 14, y + 14, '700 11px system-ui, sans-serif', '#ff8a5a');
+  bar(ctx, x + 14, y + 22, w - 28, 9, Math.max(0, boss.hp / boss.maxHp), '#ff5a2a', true);
+}
+
 function drawInventory(ctx, world, ui) {
   const p = world.player;
   const slots = [
@@ -363,8 +514,8 @@ function drawGuide(ctx, ui) {
   const steps = [
     ['1  Gather by day', 'Chop trees, crack rocks, pick berries and brambles. The sun is your safe hour.'],
     ['2  Craft at the fire', 'Press C: torch, meals, bandages, walls, traps — and raise the bonfire itself.'],
-    ['3  Hold the night', 'Wolves outrun you: build walls, set traps. Stay inside the dashed warmth ring.'],
-    ['4  See dawn five times', 'Survive Night 5 and the sun rises on a win. Hunger and cold kill as surely as teeth.'],
+    ['3  Hold the night', 'Wolves outrun you: build walls, set traps. Ash stalkers weave — track, don’t chase. Stay inside the dashed warmth ring.'],
+    ['4  See dawn five times', 'Survive Night 5 and the sun rises on a win. The Emberfiend charges — step off its burning line, then strike. Hunger and cold kill as surely as teeth.'],
   ];
   steps.forEach(([t, b], i) => {
     const sy = y + 70 + i * 62;
@@ -462,6 +613,7 @@ export function draw(ctx, world, ui) {
   drawBars(ctx, world);
   drawClock(ctx, world);
   drawScore(ctx, world);
+  drawBossBar(ctx, world);
   drawInventory(ctx, world, ui);
   drawToasts(ctx, world);
   drawMute(ctx, ui);

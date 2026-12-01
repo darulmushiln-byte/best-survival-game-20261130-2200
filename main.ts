@@ -27,6 +27,20 @@ const caps: DossierCaps = {
 };
 
 mkdirSync(out, { recursive: true });
+// A path this program owns as a directory may exist as a plain file instead
+// (a stale hand-in, a misplaced copy): remove the file and make the directory,
+// so the clear-and-copy below never throws on it. The output folder itself
+// is never removed — only a file sitting where game/ or screenshots/ must go.
+function ensureDir(dir: string): void {
+  try {
+    if (existsSync(dir) && !lstatSync(dir).isDirectory()) rmSync(dir, { force: true });
+  } catch {
+    // Cannot inspect or remove it: mkdir below will surface the real error.
+  }
+  mkdirSync(dir, { recursive: true });
+}
+ensureDir(join(out, 'game'));
+ensureDir(join(out, 'screenshots'));
 // Clear only the contents of the trees this program owns, inside the output
 // folder, so a run over stale files hands in exactly the current game and
 // screenshots. A stale entry this user cannot remove (another owner's file)

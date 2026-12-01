@@ -62,6 +62,21 @@ export const ENEMY_TYPES = {
     // Faster than the survivor (178) and never slowed by firelight: a wolf
     // in the open catches you, so walls and traps are the answer, not legs.
   },
+  stalker: {
+    name: 'Ash Stalker', hp: 26, speed: 212, damage: 6, radius: 11,
+    windup: 0.55, lungeSpeed: 380, lungeTime: 0.4, color: '#7fe0a8',
+    daylightBurn: 5, firstNight: 2,
+    // Frail but the fastest thing in the wood: it darts in a zigzag, so a
+    // swing aimed at where it was misses — track it, don't chase it.
+  },
+  emberfiend: {
+    name: 'Emberfiend', hp: 200, speed: 78, damage: 18, radius: 26,
+    windup: 1.4, lungeSpeed: 560, lungeTime: 0.6, color: '#ff5a2a',
+    daylightBurn: 0, firstNight: 5, boss: true,
+    // Night 5 only. Slow to turn, but its charge is telegraphed for a full
+    // 1.4 s with a burning line — step aside, then punish it while it
+    // recovers. It smashes walls twice as fast as anything else.
+  },
 };
 
 export const NODES = {

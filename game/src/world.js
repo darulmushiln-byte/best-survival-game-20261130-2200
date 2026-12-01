@@ -95,14 +95,24 @@ function phaseAt(t) {
 function startNight(world, sfx) {
   const n = world.night;
   // One wolf from night 3, then one more each night: the pack is what makes
-  // walls and traps necessary, not decoration.
+  // walls and traps necessary, not decoration. Stalkers dart in from night 2.
+  // Night 5 trades two gloomlings for the Emberfiend — one boss, same wave size.
   const wolves = n >= ENEMY_TYPES.wolf.firstNight ? Math.min(n - 2, 3) : 0;
+  const stalkers = n >= ENEMY_TYPES.stalker.firstNight ? Math.min(n - 1, 2) : 0;
+  const boss = n >= ENEMY_TYPES.emberfiend.firstNight ? 1 : 0;
   const total = 3 + 2 * n;
   world.spawnQueue = [];
-  for (let i = 0; i < total - wolves; i += 1) world.spawnQueue.push('gloomling');
+  // The boss leads the night-5 wave: spawned last it would still be walking
+  // in from the map edge at dawn, a boss the player never meets. First in,
+  // it reaches the fire mid-night and the fight actually happens.
+  for (let i = 0; i < boss; i += 1) world.spawnQueue.push('emberfiend');
+  for (let i = 0; i < total - wolves - stalkers - boss; i += 1) world.spawnQueue.push('gloomling');
   for (let i = 0; i < wolves; i += 1) world.spawnQueue.push('wolf');
+  for (let i = 0; i < stalkers; i += 1) world.spawnQueue.push('stalker');
+  for (let i = 0; i < boss; i += 1) world.spawnQueue.push('emberfiend');
   world.spawnT = 2;
-  toast(world, `Night ${n} — they are coming. Stay near the fire.`);
+  if (boss) toast(world, 'Night 5 — the EMBERFIEND stirs. Mind its charge!');
+  else toast(world, `Night ${n} — they are coming. Stay near the fire.`);
   if (sfx) sfx.hurt();
 }
 
@@ -357,7 +367,7 @@ export function stepWorld(world, cmd, dt, sfx) {
     e.stateT -= dt;
     const t = ENEMY_TYPES[e.type];
     const dPlayer = dist(e.x, e.y, p.x, p.y);
-    if (e.type === 'gloomling' && world.phase === 'day') e.hp -= t.daylightBurn * dt;
+    if (t.daylightBurn && world.phase === 'day') e.hp -= t.daylightBurn * dt;
     if (e.hp <= 0) { e.dead = true; world.stats.kills += 1; burst(world, e.x, e.y, t.color, 16, 190); if (sfx) sfx.enemyDie(); continue; }
     if (e.hitStop > 0) { e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= 0.86; e.vy *= 0.86; continue; }
     if (e.state === 'stagger' && e.stateT > 0) { e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= 0.86; e.vy *= 0.86; continue; }
@@ -368,14 +378,21 @@ export function stepWorld(world, cmd, dt, sfx) {
     }
     if (e.state === 'lunge') {
       e.x += e.vx * dt; e.y += e.vy * dt;
-      if (dist(e.x, e.y, p.x, p.y) < t.radius + PLAYER.radius + 2) { hurtPlayer(world, t.damage, sfx); e.state = 'chase'; e.stateT = 0; e.vx = 0; e.vy = 0; }
+      if (dist(e.x, e.y, p.x, p.y) < t.radius + PLAYER.radius + 2) {
+        hurtPlayer(world, t.damage, sfx);
+        if (t.boss) world.shake = Math.max(world.shake, 12);
+        e.state = 'chase'; e.stateT = 0; e.vx = 0; e.vy = 0;
+      }
       else if (e.stateT <= 0) { e.state = 'chase'; e.vx = 0; e.vy = 0; }
       continue;
     }
     // Chase: steer at the player, slowed inside the fire's light.
     const inLight = dist(e.x, e.y, FIRE.x, FIRE.y) < fireRadius(world);
     const speed = t.speed * (inLight && e.type === 'gloomling' ? 0.55 : 1);
-    const a = Math.atan2(p.y - e.y, p.x - e.x);
+    // A stalker never runs straight: it weaves side to side, so a swing
+    // aimed at where it was a blink ago whiffs.
+    const weave = e.type === 'stalker' ? Math.sin(world.time * 6 + e.id * 2.1) * 0.85 : 0;
+    const a = Math.atan2(p.y - e.y, p.x - e.x) + weave * 0.45;
     // A wall in the way gets attacked instead of walked through.
     let blocked = null;
     for (const s of world.structures) {
@@ -383,7 +400,8 @@ export function stepWorld(world, cmd, dt, sfx) {
       if (dist(e.x, e.y, s.x, s.y) < 46 && dist(s.x, s.y, p.x, p.y) < dist(e.x, e.y, p.x, p.y)) { blocked = s; break; }
     }
     if (blocked) {
-      blocked.hp -= 10 * dt;
+      // The Emberfiend smashes walls twice as fast as anything else.
+      blocked.hp -= (t.boss ? 26 : 10) * dt;
       if (blocked.hp <= 0) { world.structures.splice(world.structures.indexOf(blocked), 1); burst(world, blocked.x, blocked.y, '#c9a06a', 12, 120); }
     } else {
       e.x += Math.cos(a) * speed * dt;
